@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - ဖုတ်လိုက်ကြမယ်2D</title>
+  <style>
+    :root {
+      --bg-deep: #040b1d;
+      --bg-blue: #0b2c6b;
+      --bg-glow: #1d63dc;
+      --gold: #f5b800;
+      --gold-bright: #ffd426;
+      --red-num: #e53935;
+      --glass: rgba(5, 12, 28, 0.65);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(56,189,248,.25), transparent 42%),
+        linear-gradient(180deg, var(--bg-glow), var(--bg-blue) 30%, var(--bg-deep) 78%);
+      padding: 12px 14px 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 420px; }
+    .marquee {
+      overflow: hidden;
+      border: 1.5px solid rgba(245,184,0,.55);
+      border-radius: 12px;
+      background: rgba(4,14,36,.72);
+      padding: 5px 0;
+      margin-bottom: 10px;
+    }
+    .track {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      white-space: nowrap;
+      animation: mq 13s linear infinite;
+    }
+    .brand-item { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+    .shield {
+      width: 30px; height: 34px; display: grid; place-items: center;
+      background: linear-gradient(180deg, #2563eb, #0f172a);
+      border: 1.5px solid var(--gold);
+      clip-path: polygon(50% 0%, 100% 18%, 88% 82%, 50% 100%, 12% 82%, 0% 18%);
+      font-size: 11px; color: var(--gold-bright);
+    }
+    @keyframes mq { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .hero {
+      text-align: center; font-size: 96px; font-weight: 900;
+      color: var(--gold-bright); line-height: 1; margin-top: 4px;
+    }
+    .hero.rolling { color: #7dd3fc; animation: hop .15s infinite alternate; }
+    @keyframes hop { from { transform: translateY(-6px) scale(1.04); } to { transform: translateY(6px) scale(0.96); } }
+    .pill-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 12px 0 14px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px;
+      border-radius: 999px; border: 1.5px solid var(--gold); background: rgba(3,10,26,.86); font-size: 13px;
+    }
+    .hop {
+      min-width: 44px; text-align: center; padding: 6px 10px; border-radius: 999px;
+      border: 1.5px solid #7dd3fc; background: rgba(37,99,235,.35); color: #7dd3fc;
+      font-weight: 900; font-size: 14px; animation: hop .22s infinite alternate;
+    }
+    .panel {
+      background: var(--glass); border: 1.8px solid var(--gold); border-radius: 16px;
+      padding: 12px; display: grid; gap: 8px; margin-bottom: 14px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field, button { border-radius: 10px; border: 1.5px solid var(--gold); padding: 10px; font-size: 15px; font-weight: 700; }
+    .field { background: #040d1e; color: #fff; width: 100%; }
+    .num { text-align: center; font-size: 22px; color: var(--gold-bright); }
+    .primary { background: #2563eb; color: #fff; border-color: var(--gold-bright); cursor: pointer; }
+    .btn { background: rgba(4,14,36,.85); color: #fff; cursor: pointer; }
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slot {
+      background: radial-gradient(circle at 50% 45%, rgba(56,189,248,.14), rgba(4,10,24,.75) 75%);
+      border: 2px solid var(--gold); border-radius: 20px; padding: 12px; text-align: center;
+    }
+    .slot.selected { border-color: #7dd3fc; }
+    .slot .num-big {
+      font-size: 54px; font-weight: 900; color: var(--red-num);
+      border-bottom: 2px solid rgba(229,57,53,.85); padding-bottom: 6px; line-height: 1.04;
+    }
+    .slot.rolling .num-big { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
+    .slot .time { margin-top: 9px; font-size: 15px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="marquee">
+      <div class="track">
+        <span class="brand-item"><span class="shield">2D</span><span>ဖုတ်လိုက်ကြမယ်2D</span></span>
+        <span class="brand-item"><span class="shield">2D</span><span>ဖုတ်လိုက်ကြမယ်2D</span></span>
+        <span class="brand-item"><span class="shield">2D</span><span>ဖုတ်လိုက်ကြမယ်2D</span></span>
+        <span class="brand-item"><span class="shield">2D</span><span>ဖုတ်လိုက်ကြမယ်2D</span></span>
+      </div>
+    </div>
+
+    <div id="hero" class="hero">--</div>
+    <div class="pill-row">
+      <div id="statusPill" class="pill">Updated = -</div>
+      <div id="hopBadge" class="hop">00</div>
+    </div>
+
+    <section class="panel">
+      <div class="row">
+        <select id="slotSelect" class="field"></select>
+        <input id="numInput" class="field num" type="tel" maxlength="2" placeholder="00-99" />
+      </div>
+      <div class="row">
+        <button id="releaseBtn" class="primary" type="button">ထုတ်မယ် (30s)</button>
+        <button id="resetBtn" class="btn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section id="slots" class="slots"></section>
+  </main>
+
+  <script>
+    // လိုရင် Firebase Realtime Database URL ထည့်ပါ (ဥပမာ "https://xxxx-default-rtdb.firebaseio.com")
+    const DB_URL = "https://phot-2d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const TIMES = ["11:00PM","11:30PM","12:00AM","12:30AM","1:00AM","1:30AM","2:00AM","2:30AM"];
+    const KEY = "phot_admin_state_v1";
+    const ROLL_MS = 30000;
+    let finalizeTimer = null;
+
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || {
+      selected: 0, lastIdx: -1, updated: null, roll: null,
+      nums: Array(8).fill(null), history: []
+    };
+
+    const el = {
+      hero: document.getElementById("hero"),
+      statusPill: document.getElementById("statusPill"),
+      hopBadge: document.getElementById("hopBadge"),
+      slotSelect: document.getElementById("slotSelect"),
+      numInput: document.getElementById("numInput"),
+      releaseBtn: document.getElementById("releaseBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      slots: document.getElementById("slots")
+    };
+
+    el.slotSelect.innerHTML = TIMES.map((t, i) => `<option value="${i}">${t}</option>`).join("");
+    el.slotSelect.value = String(state.selected);
+
+    function rand2() {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return String(arr[0] % 100).padStart(2, "0");
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours()%12||12)}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    async function syncState() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if (!DB_URL) return;
+      try {
+        await fetch(`${DB_URL}/phot2d.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (_) {}
+    }
+
+    function scheduleFinalizeIfNeeded() {
+      clearTimeout(finalizeTimer);
+      if (!state.roll) return;
+      const delay = Math.max(0, state.roll.endsAt - Date.now());
+      finalizeTimer = setTimeout(async () => {
+        if (!state.roll) return;
+        const { idx, finalNum } = state.roll;
+        state.nums[idx] = finalNum;
+        state.lastIdx = idx;
+        state.updated = nowStr();
+        state.roll = null;
+        await syncState();
+        render();
+      }, delay);
+    }
+
+    function render() {
+      const now = Date.now();
+      const rolling = Boolean(state.roll && now < state.roll.endsAt);
+      const left = rolling ? Math.max(1, Math.ceil((state.roll.endsAt - now) / 1000)) : 0;
+
+      el.hero.classList.toggle("rolling", rolling);
+      el.hero.textContent = rolling ? rand2() : (state.lastIdx >= 0 ? (state.nums[state.lastIdx] ?? "--") : "--");
+      el.statusPill.textContent = rolling ? `Rolling = ${left}s` : `Updated = ${state.updated ?? "-"}`;
+
+      el.slots.innerHTML = TIMES.map((t, i) => {
+        const sRoll = rolling && state.roll.idx === i;
+        return `
+          <div class="slot ${i === state.selected ? "selected" : ""} ${sRoll ? "rolling" : ""}" data-i="${i}">
+            <div class="num-big">${sRoll ? rand2() : (state.nums[i] ?? "--")}</div>
+            <div class="time">${t}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    el.slots.addEventListener("click", async (e) => {
+      const card = e.target.closest(".slot");
+      if (!card || state.roll) return;
+      state.selected = Number(card.dataset.i);
+      el.slotSelect.value = String(state.selected);
+      await syncState();
+      render();
+    });
+
+    el.releaseBtn.addEventListener("click", async () => {
+      if (state.roll) return;
+      const digits = el.numInput.value.replace(/\D/g, "");
+      if (!digits) return alert("00-99 ဂဏန်းရိုက်ပါ");
+      const idx = Number(el.slotSelect.value);
+      const finalNum = digits.padStart(2, "0");
+      state.selected = idx;
+      state.roll = { idx, finalNum, endsAt: Date.now() + ROLL_MS };
+      el.numInput.value = "";
+      await syncState();
+      scheduleFinalizeIfNeeded();
+      render();
+    });
+
+    el.resetBtn.addEventListener("click", async () => {
+      if (state.roll) return;
+      clearTimeout(finalizeTimer);
+      const summary = state.nums.map((n) => n ?? "--").join(" / ");
+      const history = state.nums.some((n) => n !== null)
+        ? [{ date: nowStr().slice(0, 10), nums: summary }, ...(state.history || [])].slice(0, 30)
+        : (state.history || []);
+      state = { selected: 0, lastIdx: -1, updated: null, roll: null, nums: Array(8).fill(null), history };
+      await syncState();
+      render();
+    });
+
+    scheduleFinalizeIfNeeded();
+    setInterval(() => { el.hopBadge.textContent = rand2(); }, 180);
+    setInterval(render, 200);
+    render();
+  </script>
+</body>
+</html>
